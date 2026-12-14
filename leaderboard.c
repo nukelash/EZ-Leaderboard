@@ -47,7 +47,34 @@ size_t __submit_callback(void* contents, size_t size, size_t nmemb, void* userp)
 
     //unlike the get callback, we can do this here because we know a submit request will only return a single number, i.e. the response will not be split among many packets.
     // this maybe would not be the case if using dreamlo instead of purpletoken
-    l->submit_callback(atoi(contents), (void*) l->__submit_data);
+    for (int i = 0; i < nmemb; i++) {
+        printf("%c", ((char*)contents)[i]);
+    }
+    printf("\n");
+
+    // error check
+    int error_code;
+    if (l->backend == PURPLE_TOKEN) {
+        // purple token returns 1 on success, but we want it to return 0 for the user facing callback
+        if (atoi(contents) == 1) {
+            error_code = 0;
+        }
+        else {
+            error_code = atoi(contents);
+        }
+    }
+    else if (l->backend == DREAMLO) {
+        char ret[3] = {((char*)contents)[0], ((char*)contents)[1], '\0'};
+        if (strcmp(ret, "OK")) { //not equal
+            error_code = 1;
+        }
+        else {
+            error_code = 0;
+        }
+    }
+
+    l->submit_callback(error_code, (void*) l->__submit_data);
+    
 
     return packet_size;
 }

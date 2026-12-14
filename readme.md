@@ -7,8 +7,8 @@ EZ Leaderboard's goal is to let you submit leaderboard entries (containing playe
 ```C
 #include "leaderboard.h"
 
-#define GAME_KEY "some game key"
-#define SECRET "some secret"
+#define PUBLIC_KEY "some public key"
+#define PRIVATE_KEY "some private key"
 
 void MyCallback(LeaderboardEntry* scores, int num_scores, void* data) {
 
@@ -22,7 +22,7 @@ void MyCallback(LeaderboardEntry* scores, int num_scores, void* data) {
 
 int main() {
 
-    Leaderboard l = LoadLeaderboard(GAME_KEY, SECRET);
+    Leaderboard l = LoadLeaderboard(DREAMLO, GAME_KEY, SECRET);
     GetLeaderboardScores(&l, MyCallback); // initializes a request for your leaderboard entries
 
     while(1) {
@@ -34,10 +34,22 @@ int main() {
 ```
 
 ## What is Dreamlo? Purple Token?
-Dreamlo and Purple Token are both free leaderboard hosting services for hobby games. You will need to choose one to host your leaderboard data. Dreamlo requires no signup, so is lightning quick and easy to get up and running. Purple Token requires making a simple account first. Purple Token's account page also has a nice dashboard, allowing you to view scores easily and delete them if needed. It also encrypts the data being sent. Dreamlo does not encrypt the data, and you need to use the their API to edit/delete scores on the leaderboard. ~~maybe incorrect
+Dreamlo and Purple Token are both free leaderboard hosting services for hobby games. You will need to choose one to host your leaderboard data. 
+
+**Purple Token** requires making a simple account. The account page has a dashboard, allowing you to view scores easily and delete them if needed. It also encrypts the data being sent. To get started, make an account here: https://purpletoken.com/api.php
+
+**Dreamlo** requires no signup, so is lightning quick and easy to get up and running. It does not encrypt the data and uses http instead of https. You also need to use their API to edit/delete scores on the leaderboard rather than a dashboard (unless you donate). To get started, generate your leaderboard by clicking the purple button here: https://dreamlo.com/
 
 ## API
 
 ```
 code example
 ```
+
+### Some Do's and Dont's
+DONT:
+- Call `GetLeaderbooardScores()` or `SubmitLeaderboardScore()` inside the callback to a prior `GetLeaderboardScores()` or `SubmitLeaderboardScore()`. CURL gets mad at these.
+- Store your private keys in a public github repository. Anyone with access can moodify your leaderboard!
+
+DO:
+- Support the developers of Purple Token and Dreamlo for providing this awesome service

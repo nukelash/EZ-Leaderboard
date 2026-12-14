@@ -20,8 +20,11 @@ void MyCallback(LeaderboardEntry* scores, int num_scores, void* data) {
     }
 }
 
-void SubmitCallback(int code, void* data) {
-    printf("\nsubmit returned code: %i\n", code);
+void SubmitCallback(int error, void* data) {
+    // if (error) {
+        printf("\nsubmit returned error: %i\n", error);
+    // }
+    
 }
 
 int main() {

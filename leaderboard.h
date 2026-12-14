@@ -7,7 +7,7 @@ typedef enum {
 } LeaderboardBackend;
 
 typedef struct {
-    char name[33]; // 32 max len + '\0'
+    char name[65]; // purpletoken max is 32, dreamlo is 64 (plus '\0')
     int points;
     char date_time[23];
 } LeaderboardEntry;
@@ -41,6 +41,8 @@ static size_t __submit_callback(void* contents, size_t size, size_t nmemb, void*
 
 char* __base64_encode(const char *input, size_t len);
 
+/// Initialize your leaderboard.
+/// Note: With the Dreamlo backend, gamekey refers to your public code, and secret refers to your private code
 Leaderboard LoadLeaderboard(LeaderboardBackend backend, char* gamekey, char* secret);
 
 void UnloadLeaderboard(Leaderboard* l);
@@ -50,3 +52,5 @@ void PollLeaderboard(Leaderboard* l);
 void GetLeaderboardScores(Leaderboard* l, void (*callback)(LeaderboardEntry*, int, void*), void* data);
 
 void SubmitLeaderboardScore(Leaderboard* l, char* name, int points, void (*callback)(int, void*), void* data);
+
+// CarminetesttestteshowlongcanimakethisnameholycowistheCarminetesttestteshowlongcanimakethisnameholycowisthereactuallynreactuallyn
