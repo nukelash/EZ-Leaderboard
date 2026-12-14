@@ -34,7 +34,7 @@ int main() {
 ```
 
 ## What is Dreamlo? Purple Token?
-Dreamlo and Purple Token are both free leaderboard hosting services for hobby games. You will need to choose one to host your leaderboard data. Dreamlo requires no signup, so is lightning quick and easy to get up and running. Purple Token requires making a simple account first. Purple Token's account page also has a nice dashboard, allowing you to view scores easily and delete them if needed. It also encrypts the data being sent. Dreamlo does not encrypt the data, and you need to use the their API to edit/delete scores on the leaderboard.
+Dreamlo and Purple Token are both free leaderboard hosting services for hobby games. You will need to choose one to host your leaderboard data. Dreamlo requires no signup, so is lightning quick and easy to get up and running. Purple Token requires making a simple account first. Purple Token's account page also has a nice dashboard, allowing you to view scores easily and delete them if needed. It also encrypts the data being sent. Dreamlo does not encrypt the data, and you need to use the their API to edit/delete scores on the leaderboard. ~~maybe incorrect
 
 ## API
 

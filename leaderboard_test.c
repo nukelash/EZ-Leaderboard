@@ -1,6 +1,11 @@
 #include "leaderboard.h"
 #include "raylib.h"
 
+#define PURPLETOKEN_GAMEKEY "c6d104ab6825ee61258ac47da28b5920c39268e7"
+#define PURPLETOKEN_SECRET "mishka"
+#define DREAMLO_PUBLIC_KEY "6b1f40478f40bb1b94e654fe"
+#define DREAMLO_PRIVATE_KEY "MUEwfMQ9MkqWpHHKLZNaDg5qZS-uX6ek-htFGbTx-G0A"
+
 
 void MyCallback(LeaderboardEntry* scores, int num_scores, void* data) {
 
@@ -21,30 +26,44 @@ void SubmitCallback(int code, void* data) {
 
 int main() {
 
-    InitWindow(600, 300, "Leaderboard Test");
+    InitWindow(600, 600, "Leaderboard Test");
     SetTargetFPS(60);
 
-    Leaderboard l = LoadLeaderboard("c6d104ab6825ee61258ac47da28b5920c39268e7", "mishka");
+    Leaderboard l_pt = LoadLeaderboard(PURPLE_TOKEN, PURPLETOKEN_GAMEKEY, PURPLETOKEN_SECRET);
+
+    Leaderboard l_dl = LoadLeaderboard(DREAMLO, DREAMLO_PUBLIC_KEY, DREAMLO_PRIVATE_KEY);
 
     bool scores_returned = false;
 
 
     while(!WindowShouldClose()) {
-        PollLeaderboard(&l);
+        PollLeaderboard(&l_pt);
+        PollLeaderboard(&l_dl);
 
         if(IsKeyPressed(KEY_A)) {
-            GetLeaderboardScores(&l, MyCallback, (void*) &scores_returned);
+            GetLeaderboardScores(&l_pt, MyCallback, (void*) &scores_returned);
         }
 
         if(IsKeyPressed(KEY_S)) {
-            SubmitLeaderboardScore(&l, "player", 20, SubmitCallback, NULL);
+            SubmitLeaderboardScore(&l_pt, "player", 20, SubmitCallback, NULL);
+        }
+
+        if(IsKeyPressed(KEY_K)) {
+            GetLeaderboardScores(&l_dl, MyCallback, (void*) &scores_returned);
+        }
+
+        if(IsKeyPressed(KEY_L)) {
+            SubmitLeaderboardScore(&l_dl, "player", 20, SubmitCallback, NULL);
         }
 
         BeginDrawing();
 
             ClearBackground(WHITE);
-            DrawText("Press 'a' to fetch scores", 20, 100, 32, scores_returned ? GREEN : RED);
-            DrawText("Press 's' to submit a score", 20, 150, 32, BLACK);
+            DrawText("Press 'a' to fetch purpletoken scores", 20, 100, 32, scores_returned ? GREEN : RED);
+            DrawText("Press 's' to submit a purpletoken score", 20, 150, 32, BLACK);
+
+            DrawText("Press 'k' to fetch dreamlo scores", 20, 250, 32, scores_returned ? GREEN : RED);
+            DrawText("Press 'l' to submit a dreamlo score", 20, 300, 32, BLACK);
         
         EndDrawing();
     }

@@ -9,11 +9,11 @@ typedef enum {
 typedef struct {
     char name[33]; // 32 max len + '\0'
     int points;
-    char date_time[20]; //dreamlo will need more bc it delivers date and time in a different format (AM/PM)
-    //dreamlo also returns every field, and if a field is blank, will return 2 dliminators in a row. This will cause issues with strtok, which treats a double deliminator as a single. So should probably fill unused fields with 0 or something and just ignore them on retrieval
+    char date_time[23];
 } LeaderboardEntry;
 
 typedef struct {
+    LeaderboardBackend backend;
     char* gamekey;
     char* secret;
 
@@ -41,7 +41,7 @@ static size_t __submit_callback(void* contents, size_t size, size_t nmemb, void*
 
 char* __base64_encode(const char *input, size_t len);
 
-Leaderboard LoadLeaderboard(char* gamekey, char* secret);
+Leaderboard LoadLeaderboard(LeaderboardBackend backend, char* gamekey, char* secret);
 
 void UnloadLeaderboard(Leaderboard* l);
 
