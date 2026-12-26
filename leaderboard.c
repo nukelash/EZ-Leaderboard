@@ -1,5 +1,6 @@
 #include "leaderboard.h"
 #include "stdio.h"
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -13,7 +14,7 @@ static size_t __get_callback(void* contents, size_t size, size_t nmemb, void* us
     Leaderboard* l = (Leaderboard*) userp;
     
 
-    char* tmp = realloc(l->__get_response, l->__get_response_size+packet_size+1);
+    char* tmp = realloc(l->__get_response, l->__get_response_size+packet_size);
 
     if (tmp == NULL) {
         printf("ERROR allocating in callback\n");
@@ -164,6 +165,10 @@ void PollLeaderboard(Leaderboard* l) {
     CURLMsg *msg;
     int msgs_left;
     while ((msg = curl_multi_info_read(l->__curl_multi, &msgs_left))) {
+
+        printf("\n curl handles \n");
+        printf("get: %p\nsubmit: %p\ndone: %p\n\n", l->__curl_get_scores, l->__curl_submit_score, msg->easy_handle);
+
         if (msg->msg == CURLMSG_DONE) {
             CURL *done_handle = msg->easy_handle;
 
@@ -180,6 +185,8 @@ void PollLeaderboard(Leaderboard* l) {
                 int score_idx = 0;
                 if (l->backend == PURPLE_TOKEN) {
                     
+                    printf("response: %s\n", (char*)l->__get_response);
+
                     const char* deliminator = ",";
                     char* token = strtok(l->__get_response, deliminator);
                     while (token != NULL) {
@@ -203,7 +210,7 @@ void PollLeaderboard(Leaderboard* l) {
                 else if (l->backend == DREAMLO) {
                     const char* deliminator = "|";
                     char* token = strtok(l->__get_response, deliminator);
-                    printf("tokens:\n");
+                    // printf("tokens:\n");
                     while (token != NULL) {
                         entries = (LeaderboardEntry*) realloc(entries, sizeof(LeaderboardEntry) * (score_idx+1));
                         // scores[score_idx].name = (char*) malloc()
@@ -234,7 +241,9 @@ void PollLeaderboard(Leaderboard* l) {
 
                 l->get_callback(entries, score_idx, (void*) l->__get_data);
                 free(l->__get_response);
-                // end = 1;
+                
+                curl_easy_cleanup(l->__curl_get_scores);
+                l->__curl_get_scores = NULL;
             } 
             else {
                 printf("some other request completed\n");
@@ -258,7 +267,7 @@ void GetLeaderboardScores(Leaderboard* l, void (*callback)(LeaderboardEntry*, in
 
     // this is so realloc in __get_callback works
     l->__get_response = NULL;
-    l->__get_response_size = 0;
+    l->__get_response_size = 1; // for null terminator
 
     // then put together url
     char url[2048] = "";
@@ -371,7 +380,13 @@ void SubmitLeaderboardScore(Leaderboard* l, char* name, int points, void (*callb
         printf("Requesting: %s\n", url);
     }
     else if (l->backend == DREAMLO) {
-        strcat(url, "http://dreamlo.com/lb/MUEwfMQ9MkqWpHHKLZNaDg5qZS-uX6ek-htFGbTx-G0A/add/Carmine/100/0/0");
+        strcat(url, "http://dreamlo.com/lb/MUEwfMQ9MkqWpHHKLZNaDg5qZS-uX6ek-htFGbTx-G0A/add/");//Carmine/100/0/0");
+        strcat(url, name);
+        strcat(url, "/");
+        char points_str[12];
+        snprintf(points_str, sizeof(points_str), "%d", points);
+        strcat(url, points_str);
+        strcat(url, "/0/0");
         printf("Requesting: %s\n", url);
     }
 

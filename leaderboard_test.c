@@ -23,6 +23,8 @@ void MyCallback(LeaderboardEntry* scores, int num_scores, void* data) {
 void SubmitCallback(int error, void* data) {
     // if (error) {
         printf("\nsubmit returned error: %i\n", error);
+        bool* b = (bool*) data;
+        *b = true;
     // }
     
 }
@@ -36,7 +38,10 @@ int main() {
 
     Leaderboard l_dl = LoadLeaderboard(DREAMLO, DREAMLO_PUBLIC_KEY, DREAMLO_PRIVATE_KEY);
 
-    bool scores_returned = false;
+    bool pt_scores_returned = false;
+    bool pt_submission_succeeded = false;
+    bool dl_scores_returned = false;
+    bool dl_submission_succeeded = false;
 
 
     while(!WindowShouldClose()) {
@@ -44,29 +49,29 @@ int main() {
         PollLeaderboard(&l_dl);
 
         if(IsKeyPressed(KEY_A)) {
-            GetLeaderboardScores(&l_pt, MyCallback, (void*) &scores_returned);
+            GetLeaderboardScores(&l_pt, MyCallback, (void*) &pt_scores_returned);
         }
 
         if(IsKeyPressed(KEY_S)) {
-            SubmitLeaderboardScore(&l_pt, "player", 20, SubmitCallback, NULL);
+            SubmitLeaderboardScore(&l_pt, "player", 20, SubmitCallback, (void*) &pt_submission_succeeded);
         }
 
         if(IsKeyPressed(KEY_K)) {
-            GetLeaderboardScores(&l_dl, MyCallback, (void*) &scores_returned);
+            GetLeaderboardScores(&l_dl, MyCallback, (void*) &dl_scores_returned);
         }
 
         if(IsKeyPressed(KEY_L)) {
-            SubmitLeaderboardScore(&l_dl, "player", 20, SubmitCallback, NULL);
+            SubmitLeaderboardScore(&l_dl, "player", 20, SubmitCallback, (void*) &dl_submission_succeeded);
         }
 
         BeginDrawing();
 
             ClearBackground(WHITE);
-            DrawText("Press 'a' to fetch purpletoken scores", 20, 100, 32, scores_returned ? GREEN : RED);
-            DrawText("Press 's' to submit a purpletoken score", 20, 150, 32, BLACK);
+            DrawText("Press 'a' to fetch purpletoken scores", 20, 100, 32, pt_scores_returned ? GREEN : RED);
+            DrawText("Press 's' to submit a purpletoken score", 20, 150, 32, pt_submission_succeeded? GREEN : RED);
 
-            DrawText("Press 'k' to fetch dreamlo scores", 20, 250, 32, scores_returned ? GREEN : RED);
-            DrawText("Press 'l' to submit a dreamlo score", 20, 300, 32, BLACK);
+            DrawText("Press 'k' to fetch dreamlo scores", 20, 250, 32, dl_scores_returned ? GREEN : RED);
+            DrawText("Press 'l' to submit a dreamlo score", 20, 300, 32, dl_submission_succeeded? GREEN : RED);
         
         EndDrawing();
     }

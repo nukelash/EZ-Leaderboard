@@ -17,10 +17,10 @@ typedef struct {
     char* gamekey;
     char* secret;
 
-    void* __get_data;
+    void*  __get_data;
     char*  __get_response;
     size_t __get_response_size;
-    void* __submit_data;
+    void*  __submit_data;
     char*  __submit_response;
     size_t __submit_response_size;
 
