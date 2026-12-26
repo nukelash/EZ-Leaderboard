@@ -79,7 +79,6 @@ enum LeaderboardBackend {
     PURPLE_TOKEN,
     DREAMLO
 };
-
 ```
 
 ### Some Do's and Dont's

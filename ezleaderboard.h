@@ -391,17 +391,20 @@ void PollLeaderboard(Leaderboard* l) {
                 LeaderboardEntry* entries = NULL;
                 int score_idx = 0;
                 if (l->backend == PURPLE_TOKEN) {
-                    
-                    
 
                     const char* deliminator = ",";
                     char* token = strtok(l->__get_response, deliminator);
-                    // printf("\ntok: %s", token);
+                    // printf("\ntok: %s\n", token);
                     while (token != NULL) {
                         entries = (LeaderboardEntry*) realloc(entries, sizeof(LeaderboardEntry) * (score_idx+1));
 
                         strcpy(entries[score_idx].name, token);
                         token = strtok(NULL, deliminator);
+
+                        // if get returns an error, this is our last line of defense
+                        if (token == NULL)
+                            break;
+
                         entries[score_idx].points = atoi(token);
 
                         token = strtok(NULL, deliminator);
@@ -576,7 +579,9 @@ void SubmitLeaderboardScore(Leaderboard* l, char* name, int points, void (*callb
         // printf("Requesting: %s\n", url);
     }
     else if (l->backend == DREAMLO) {
-        strcat(url, "http://dreamlo.com/lb/MUEwfMQ9MkqWpHHKLZNaDg5qZS-uX6ek-htFGbTx-G0A/add/");//Carmine/100/0/0");
+        strcat(url, "http://dreamlo.com/lb/");
+        strcat(url, l->secret);
+        strcat(url, "/add/");//Carmine/100/0/0");
         strcat(url, name);
         strcat(url, "/");
         char points_str[12];

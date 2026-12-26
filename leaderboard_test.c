@@ -3,9 +3,9 @@
 #include "raylib.h"
 
 #define PURPLETOKEN_GAMEKEY "c6d104ab6825ee61258ac47da28b5920c39268e7"
-#define PURPLETOKEN_SECRET "mishka"
+#define PURPLETOKEN_SECRET ""
 #define DREAMLO_PUBLIC_KEY "6b1f40478f40bb1b94e654fe"
-#define DREAMLO_PRIVATE_KEY "MUEwfMQ9MkqWpHHKLZNaDg5qZS-uX6ek-htFGbTx-G0A"
+#define DREAMLO_PRIVATE_KEY ""
 
 
 void MyCallback(LeaderboardEntry* scores, int num_scores, void* data) {
@@ -22,17 +22,14 @@ void MyCallback(LeaderboardEntry* scores, int num_scores, void* data) {
 }
 
 void SubmitCallback(int error, void* data) {
-    // if (error) {
-        printf("\nsubmit returned error: %i\n", error);
-        bool* b = (bool*) data;
-        *b = true;
-    // }
-    
+    printf("\nsubmit returned error: %i\n", error);
+    bool* b = (bool*) data;
+    *b = true;
 }
 
 int main() {
 
-    InitWindow(600, 600, "Leaderboard Test");
+    InitWindow(800, 600, "Leaderboard Test");
     SetTargetFPS(60);
 
     Leaderboard l_pt = LoadLeaderboard(PURPLE_TOKEN, PURPLETOKEN_GAMEKEY, PURPLETOKEN_SECRET);
