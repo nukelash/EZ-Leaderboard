@@ -7,15 +7,11 @@
 
 static size_t __get_callback(void* contents, size_t size, size_t nmemb, void* userp) {
 
-    printf("\nhello\n");
-
     size_t packet_size = size * nmemb;
 
     Leaderboard* l = (Leaderboard*) userp;
     
-
     char* tmp = realloc(l->__get_response, l->__get_response_size+packet_size);
-
     if (tmp == NULL) {
         printf("ERROR allocating in callback\n");
         return 0;
@@ -25,19 +21,19 @@ static size_t __get_callback(void* contents, size_t size, size_t nmemb, void* us
 
     // TODO: if the response begins with <!DOCTYPE html> it's likely that you've sent too many requests too quickly from this IP, and we should report that
 
-    printf("%s\n", (char*) contents);
-    for (int i = 0; i < nmemb; i++) {
-        printf("%c", ((char*)contents)[i]);
-    }
+    // printf("%s\n", (char*) contents);
+    // for (int i = 0; i < nmemb; i++) {
+    //     printf("%c", ((char*)contents)[i]);
+    // }
 
-    memcpy(l->__get_response+(l->__get_response_size), contents, packet_size);
+    memcpy(l->__get_response+(l->__get_response_size-1), contents, packet_size);
 
     l->__get_response_size += packet_size;
     l->__get_response[l->__get_response_size] = '\0';
 
-    for (int i = 0; i < l->__get_response_size; i++) {
-        printf("%c", l->__get_response[i]);
-    }
+    // for (int i = 0; i < l->__get_response_size; i++) {
+    //     printf("%c", l->__get_response[i]);
+    // }
 
     return packet_size;
 }
@@ -47,11 +43,11 @@ size_t __submit_callback(void* contents, size_t size, size_t nmemb, void* userp)
     size_t packet_size = size * nmemb;
 
     //unlike the get callback, we can do this here because we know a submit request will only return a single number, i.e. the response will not be split among many packets.
-    // this maybe would not be the case if using dreamlo instead of purpletoken
-    for (int i = 0; i < nmemb; i++) {
-        printf("%c", ((char*)contents)[i]);
-    }
-    printf("\n");
+
+    // for (int i = 0; i < nmemb; i++) {
+    //     printf("%c", ((char*)contents)[i]);
+    // }
+    // printf("\n");
 
     // error check
     int error_code;
@@ -126,18 +122,13 @@ Leaderboard LoadLeaderboard(LeaderboardBackend backend, char* gamekey, char* sec
 
     Leaderboard l;
 
-    // if (backend != PURPLE_TOKEN) {
-    //     printf("Error: Backend not yet implemented.\n");
-    //     return l;
-    // }
-
     l.backend = backend;
     l.gamekey = gamekey;
     l.secret = secret;
 
     curl_global_init(CURL_GLOBAL_DEFAULT);
     l.__curl_multi = curl_multi_init();
-    printf("Multi in load: %p\n", l.__curl_multi);
+    // printf("Multi in load: %p\n", l.__curl_multi);
 
     l.__sha_ctx = (SHA256_CTX*) malloc(sizeof(SHA256_CTX));
     // sha256_init(l.__sha_ctx);
@@ -166,10 +157,15 @@ void PollLeaderboard(Leaderboard* l) {
     int msgs_left;
     while ((msg = curl_multi_info_read(l->__curl_multi, &msgs_left))) {
 
-        printf("\n curl handles \n");
-        printf("get: %p\nsubmit: %p\ndone: %p\n\n", l->__curl_get_scores, l->__curl_submit_score, msg->easy_handle);
+        // printf("\n curl handles \n");
+        // printf("get: %p\nsubmit: %p\ndone: %p\n\n", l->__curl_get_scores, l->__curl_submit_score, msg->easy_handle);
 
         if (msg->msg == CURLMSG_DONE) {
+            // printf("response: %s\n", (char*)l->__get_response);
+            // printf("l in pollLeaderboard: %p\n", l);
+            // for (int i = 0; i < l->__get_response_size; i++) {
+            //     printf("%c", ((char*)l->__get_response)[i]);
+            // }
             CURL *done_handle = msg->easy_handle;
 
             CURLcode res = msg->data.result;
@@ -178,29 +174,27 @@ void PollLeaderboard(Leaderboard* l) {
                 fprintf(stderr, "curl_multi error: %s\n", curl_easy_strerror(res));
             }
             else if (done_handle == l->__curl_get_scores) {
-                printf("get request completed: %p\n", done_handle);
+                // printf("get request completed: %p\n", done_handle);
+                // printf("response: %s\n", l->__get_response);
 
-                // Instead, parse using strtok and csv. The responses are simple enough to justify this, and it would remove the jsmn dependency
-                LeaderboardEntry* entries = NULL;//(Score*) malloc(sizeof(Score)*num_scores);
+                LeaderboardEntry* entries = NULL;
                 int score_idx = 0;
                 if (l->backend == PURPLE_TOKEN) {
                     
-                    printf("response: %s\n", (char*)l->__get_response);
+                    
 
                     const char* deliminator = ",";
                     char* token = strtok(l->__get_response, deliminator);
+                    // printf("\ntok: %s", token);
                     while (token != NULL) {
                         entries = (LeaderboardEntry*) realloc(entries, sizeof(LeaderboardEntry) * (score_idx+1));
-                        // scores[score_idx].name = (char*) malloc()
+
                         strcpy(entries[score_idx].name, token);
                         token = strtok(NULL, deliminator);
                         entries[score_idx].points = atoi(token);
 
                         token = strtok(NULL, deliminator);
                         strcpy(entries[score_idx].date_time, token);
-                        // printf("Score %i\n", score_idx);
-                        // printf(" name: %s\n", scores[score_idx].name);
-                        // printf(" points: %i\n", scores[score_idx].points);
 
                         score_idx++;
 
@@ -210,7 +204,7 @@ void PollLeaderboard(Leaderboard* l) {
                 else if (l->backend == DREAMLO) {
                     const char* deliminator = "|";
                     char* token = strtok(l->__get_response, deliminator);
-                    // printf("tokens:\n");
+
                     while (token != NULL) {
                         entries = (LeaderboardEntry*) realloc(entries, sizeof(LeaderboardEntry) * (score_idx+1));
                         // scores[score_idx].name = (char*) malloc()
@@ -224,23 +218,16 @@ void PollLeaderboard(Leaderboard* l) {
                         token = strtok(NULL, deliminator);
                         // printf("d %s\n", token);
                         strcpy(entries[score_idx].date_time, token);
-                        // token = strtok(NULL, deliminator);
-
-                        // token = strtok(NULL, deliminator); //idx
-                        // printf("Score %i\n", score_idx);
-                        // printf(" name: %s\n", scores[score_idx].name);
-                        // printf(" points: %i\n", scores[score_idx].points);
 
                         score_idx++;
 
                         token = strtok(NULL, "\n");
                         token = strtok(NULL, deliminator);
-                        // printf(". %s\n", token);
                     }
                 }
 
                 l->get_callback(entries, score_idx, (void*) l->__get_data);
-                free(l->__get_response);
+                // free(l->__get_response);
                 
                 curl_easy_cleanup(l->__curl_get_scores);
                 l->__curl_get_scores = NULL;
@@ -259,7 +246,7 @@ void GetLeaderboardScores(Leaderboard* l, void (*callback)(LeaderboardEntry*, in
 
     //TODO: first check if the get curl is in use! if it is return early. same goes for the submit curl
 
-    printf("Multi in get: %p\n", l->__curl_multi);
+    // printf("Multi in get: %p\n", l->__curl_multi);
 
     // first assign callback
     l->get_callback = callback;
@@ -296,7 +283,6 @@ void GetLeaderboardScores(Leaderboard* l, void (*callback)(LeaderboardEntry*, in
         }
         signature_hex[64] = '\0'; // Ensure null termination
 
-        // char url[2048] = "https://purpletoken.com/update/v3/get?payload=";
         strcat(url, "https://purpletoken.com/update/v3/get?payload=");
         strcat(url, payload_64);
         strcat(url, "&sig=");
@@ -328,7 +314,7 @@ void GetLeaderboardScores(Leaderboard* l, void (*callback)(LeaderboardEntry*, in
 
 void SubmitLeaderboardScore(Leaderboard* l, char* name, int points, void (*callback)(int, void*), void* data) {
 
-    printf("Multi in submit: %p\n", l->__curl_multi);
+    // printf("Multi in submit: %p\n", l->__curl_multi);
 
     // first assign callback
     l->submit_callback = callback;
@@ -349,7 +335,7 @@ void SubmitLeaderboardScore(Leaderboard* l, char* name, int points, void (*callb
         char points_str[12];
         snprintf(points_str, sizeof(points_str), "%d", points);
         strcat(payload, points_str);
-        printf("payload: %s\n", payload);
+        // printf("payload: %s\n", payload);
 
         char* payload_64 = __base64_encode(payload, strlen(payload));
 
@@ -371,13 +357,12 @@ void SubmitLeaderboardScore(Leaderboard* l, char* name, int points, void (*callb
         }
         signature_hex[64] = '\0'; // Ensure null termination
 
-        // char url[2048] = "https://purpletoken.com/update/v3/submit?payload=";
         strcat(url, "https://purpletoken.com/update/v3/submit?payload=");
         strcat(url, payload_64);
         strcat(url, "&sig=");
         strcat(url, signature_hex);
 
-        printf("Requesting: %s\n", url);
+        // printf("Requesting: %s\n", url);
     }
     else if (l->backend == DREAMLO) {
         strcat(url, "http://dreamlo.com/lb/MUEwfMQ9MkqWpHHKLZNaDg5qZS-uX6ek-htFGbTx-G0A/add/");//Carmine/100/0/0");
@@ -387,7 +372,7 @@ void SubmitLeaderboardScore(Leaderboard* l, char* name, int points, void (*callb
         snprintf(points_str, sizeof(points_str), "%d", points);
         strcat(url, points_str);
         strcat(url, "/0/0");
-        printf("Requesting: %s\n", url);
+        // printf("Requesting: %s\n", url);
     }
 
     // then put together CURL request and add to multi

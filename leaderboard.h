@@ -52,5 +52,3 @@ void PollLeaderboard(Leaderboard* l);
 void GetLeaderboardScores(Leaderboard* l, void (*callback)(LeaderboardEntry*, int, void*), void* data);
 
 void SubmitLeaderboardScore(Leaderboard* l, char* name, int points, void (*callback)(int, void*), void* data);
-
-// CarminetesttestteshowlongcanimakethisnameholycowistheCarminetesttestteshowlongcanimakethisnameholycowisthereactuallynreactuallyn
