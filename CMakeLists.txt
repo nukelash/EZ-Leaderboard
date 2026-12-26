@@ -24,7 +24,7 @@ endif()
 
 set(CMAKE_CXX_STANDARD 20)
 
-add_executable(leader leaderboard_test.c leaderboard.c sha256.c)
+add_executable(leader leaderboard_test.c)
 target_link_libraries(leader raylib curl)
 target_compile_options(leader PUBLIC "-g")
 

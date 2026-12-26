@@ -1,10 +1,11 @@
 # EZ Leaderboard
-EZ Leaderboard is a simplified C wrapper for both the Dreamlo and Purple Token leaderboard APIs. It is designed to integrate seamlessly with Raylib, but could easily be used in any C application which needs a simple leaderboard. 
+EZ Leaderboard is a simplified, header-only C wrapper for both the Dreamlo and Purple Token leaderboard APIs. It is designed to integrate seamlessly with Raylib, but could easily be used in any C application which needs a simple leaderboard. 
 
 EZ Leaderboard's goal is to let you submit leaderboard entries (containing playername, score, and date/time) and retrieve them, as easily as possible. Here's a tiny example:
 
 
 ```C
+#define EZ_LEADERBOARD
 #include "leaderboard.h"
 
 #define PUBLIC_KEY "some public key"
@@ -40,6 +41,10 @@ Dreamlo and Purple Token are both free leaderboard hosting services for hobby ga
 
 **Dreamlo** requires no signup, so is lightning quick and easy to get up and running. It does not encrypt the data and uses http instead of https. You also need to use their API to edit/delete scores on the leaderboard rather than a dashboard (unless you donate). To get started, generate your leaderboard by clicking the purple button here: https://dreamlo.com/
 
+## Adding to your Project
+This is a header-only library! Simply drop `ezleaderboard.h` into your source and include it. Additionally, `#define EZ_LEADERBOARD` before including in exactly one source fie. Lastly, link to libcurl.
+
+
 ## API Overview
 The whole API is 5 functions, 2 structs, and an enum.
 
@@ -49,7 +54,7 @@ struct Leaderboard;
 
 // Initialize
 Leaderboard LoadLeaderboard(LeaderboardBackend backend, char* gamekey, char* secret);
-   
+
 // De-initialize
 void UnloadLeaderboard(Leaderboard* l); 
 

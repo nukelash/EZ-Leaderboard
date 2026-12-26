@@ -1,4 +1,5 @@
-#include "leaderboard.h"
+#define EZ_LEADERBOARD
+#include "ezleaderboard.h"
 #include "raylib.h"
 
 #define PURPLETOKEN_GAMEKEY "c6d104ab6825ee61258ac47da28b5920c39268e7"
