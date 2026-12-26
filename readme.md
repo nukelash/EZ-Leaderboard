@@ -41,6 +41,8 @@ Dreamlo and Purple Token are both free leaderboard hosting services for hobby ga
 
 **Dreamlo** requires no signup, so is lightning quick and easy to get up and running. It does not encrypt the data and uses http instead of https. You also need to use their API to edit/delete scores on the leaderboard rather than a dashboard (unless you donate). To get started, generate your leaderboard by clicking the purple button here: https://dreamlo.com/
 
+Setting up one of these services will provide you with a public/gamekey and a secret/private key. You use these to initialize EZ Leaderboard.
+
 ## Adding to your Project
 This is a header-only library! Simply drop `ezleaderboard.h` into your source and include it. Additionally, `#define EZ_LEADERBOARD` before including in exactly one source fie. Lastly, link to libcurl.
 
